@@ -1,0 +1,13 @@
+{
+  "name": "kipps-security-bugs",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Reproducible security and bug findings for the Kipps.AI backend, found while building Repairo (Hackathon S2).",
+  "scripts": {
+    "reproduce": "node src/reproduce.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
