@@ -4,7 +4,7 @@ Reproducible security and bug findings for the **Kipps.AI** backend (`https://ba
 
 Reported by **Fleming John**. Verified 20 Dec 2026, re-checked with screenshots 23 Dec 2026.
 
-> **Private on purpose.** These issues were still live when last checked. Please keep this repository private until they are fixed. The full report is in [`kipps-security-disclosure.pdf`](kipps-security-disclosure.pdf).
+> **Private on purpose.** These issues were still live when last checked. Please keep this repository private until they are fixed. The full report is in [`kipps-security-disclosure.pdf`](kipps-security-disclosure.pdf), also readable here: [Google Drive (view-only)](https://drive.google.com/file/d/1VPxt6SNhQKfDbfx2nyCNsPxhR6UmLxvo/view?usp=sharing).
 
 ## Responsible testing
 
@@ -13,10 +13,12 @@ Every check used a read-only `GET` with my **own** Developer API key, or an unau
 ## Running the reproductions
 
 ```bash
-export KIPPS_API_KEY=your_own_developer_api_key   # Settings -> Developer API
+export KIPPS_API_KEY=your_own_developer_api_key   # only S1, S3, S4, #12 need this
 npm run reproduce            # all findings
-npm run reproduce s1         # one finding: s1, s3, s4, or 12
+npm run reproduce s1         # one finding: s1, s3, s4, 12, 9, 13, 11
 ```
+
+Findings **#9, #13 and #11** are public-site checks and need no API key.
 
 Each finding is one module in [`src/findings/`](src/findings/); [`src/kipps-client.js`](src/kipps-client.js) holds the shared request helper.
 
@@ -55,7 +57,30 @@ One valid Developer API key is accepted on `/test/` and the template list, but r
 
 ## Documentation issues
 
-The PDF (§7) also lists documentation and site inconsistencies (#5, #6, #8, #9, #10, #11, #13): the Developer API key-count FAQ contradicts itself, the API reference is named but not linked, the STT provider list conflicts between `llms.txt` and the docs, a broken `/industries/appliances` link, a stale "coming soon" label on the live Notify Team node, and `llms.txt` served without a UTF-8 charset.
+Three are reproduced in code (no key needed):
+
+### #9 — `llms.txt` links to a page that 404s
+
+`GET https://www.kipps.ai/industries/appliances` returns **404** while showing the home page.
+
+- **Reproduce:** [`src/findings/broken-industries-link.js`](src/findings/broken-industries-link.js)
+- **Fix:** publish the page or remove the link.
+
+### #13 — `llms.txt` served without a UTF-8 charset
+
+`GET https://www.kipps.ai/llms.txt` is served `text/plain` with **no** `charset=utf-8`, so browsers and crawlers decode its em dashes as `â€"`.
+
+- **Reproduce:** [`src/findings/llms-txt-charset.js`](src/findings/llms-txt-charset.js)
+- **Fix:** serve it as `text/plain; charset=utf-8`.
+
+### #11 — Hackathon page server HTML carries stale buttons
+
+`GET https://www.kipps.ai/hackathon` still contains the old "Coming Soon (15 Nov)" markers in its server-rendered HTML, which crawlers read, even though visitors now see "Registration Closed".
+
+- **Reproduce:** [`src/findings/hackathon-stale-buttons.js`](src/findings/hackathon-stale-buttons.js)
+- **Fix:** remove them from the server HTML too.
+
+The PDF (§7) also lists visual inconsistencies that are clearer as screenshots than as code: **#5** the Developer API key-count FAQ contradicts itself, **#6** the API reference is named but not linked, **#8** the STT provider list conflicts between `llms.txt` and the docs, and **#10** a stale "coming soon" label on the live Notify Team node.
 
 ## Contents
 
