@@ -2,12 +2,18 @@ import { reproduceWorkflowTemplatesLeak } from "./findings/workflow-templates-le
 import { reproduceWhatsappTokenLeak } from "./findings/whatsapp-token-leak.js";
 import { reproduceCorsOriginReflection } from "./findings/cors-origin-reflection.js";
 import { reproduceApiKeyInconsistentAuth } from "./findings/api-key-inconsistent-auth.js";
+import { reproduceBrokenIndustriesLink } from "./findings/broken-industries-link.js";
+import { reproduceLlmsTxtCharset } from "./findings/llms-txt-charset.js";
+import { reproduceHackathonStaleButtons } from "./findings/hackathon-stale-buttons.js";
 
 const findings = {
   s1: reproduceWorkflowTemplatesLeak,
   s3: reproduceWhatsappTokenLeak,
   s4: reproduceCorsOriginReflection,
   "12": reproduceApiKeyInconsistentAuth,
+  "9": reproduceBrokenIndustriesLink,
+  "13": reproduceLlmsTxtCharset,
+  "11": reproduceHackathonStaleButtons,
 };
 
 async function run() {
