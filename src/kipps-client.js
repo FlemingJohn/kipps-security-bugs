@@ -1,4 +1,5 @@
 const backendBaseUrl = "https://backend.kipps.ai";
+const siteBaseUrl = "https://www.kipps.ai";
 
 function readApiKey() {
   const apiKey = process.env.KIPPS_API_KEY;
@@ -18,6 +19,17 @@ export async function kippsRequest(path, { origin, includeKey = true } = {}) {
   }
 
   const response = await fetch(`${backendBaseUrl}${path}`, { headers });
+  return readResponse(response);
+}
+
+export async function siteRequest(path) {
+  const response = await fetch(`${siteBaseUrl}${path}`, {
+    headers: { "User-Agent": "Mozilla/5.0" },
+  });
+  return readResponse(response);
+}
+
+async function readResponse(response) {
   const bodyText = await response.text();
   return {
     status: response.status,
